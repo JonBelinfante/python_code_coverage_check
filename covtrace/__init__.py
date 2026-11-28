@@ -6,4 +6,4 @@ exits 1 if there are any. Nothing is read from the environment, the clock or the
 and tests give the same report.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"

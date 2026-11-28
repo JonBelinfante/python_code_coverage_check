@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 1.0.0 (2026-11-28)
 
 The first version, taken from the coverage tools of the Deterministic Standards Checker and made independent of any one project.
 

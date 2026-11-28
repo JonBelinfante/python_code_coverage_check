@@ -1,0 +1,13 @@
+{
+  "name": "covtrace",
+  "owner": {
+    "name": "Jon Belinfante"
+  },
+  "plugins": [
+    {
+      "name": "covtrace",
+      "source": "./plugin",
+      "description": "Line and branch coverage of Python packages from one traced run of a unittest suite, with a skill that runs it and guides new tests."
+    }
+  ]
+}

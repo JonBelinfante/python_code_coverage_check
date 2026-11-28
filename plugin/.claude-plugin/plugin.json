@@ -1,0 +1,8 @@
+{
+  "name": "covtrace",
+  "description": "Line and branch coverage of Python packages from one traced run of a unittest suite, with a skill that runs it, reads the report and guides new tests. The checker is one file (covtrace.pyz) with a checksum.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Jon Belinfante"
+  }
+}

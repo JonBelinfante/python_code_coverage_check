@@ -48,6 +48,19 @@ Run it with `PYTHONPATH=<folder that holds covtrace/>` (or from that folder). Py
 
 Copy the `covtrace/` folder into the project and record the commit it came from (a pinned copy needs no installation). The Deterministic Standards Checker keeps one in `vendor/` with a `SOURCE` file of SHA-256 digests that a test checks.
 
+## One file, and a Claude Code plugin
+
+Each [release](../../releases) carries `covtrace.pyz`, the whole tool as one file that needs only Python 3.9 or later, and its checksum file. Run it as `python3 covtrace.pyz --package mypackage`. The build is deterministic, so the same source always gives the same bytes: `python3 tools/build.py --out DIR` rebuilds it, and the SHA-256 in the release notes tells you whether your copy is the published one.
+
+The [plugin](plugin/) bundles that file with a skill, `python-coverage`, that runs covtrace, reads the report and guides the tests that are missing. A wrapper (`plugin/bin/run.py`) refuses to run the file if it does not match its checksum. To install it from this repository:
+
+```
+/plugin marketplace add JonBelinfante/python_code_coverage_check
+/plugin install covtrace@covtrace
+```
+
+After a change to `covtrace/`, run `python3 tools/build.py` to rebuild the copy in the plugin. A test fails until you do.
+
 ## Documentation
 
 - [Product brief](docs/product-brief.md): context, added value, requirements, acceptance criteria and success metrics.

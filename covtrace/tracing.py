@@ -24,7 +24,7 @@ class LineTracer:
     """A line trace of the packages that records the lines that ran. It records no arcs."""
 
     def __init__(self, packages: list) -> None:
-        self.packages = tuple(packages)
+        self.packages = tuple(package.rstrip(os.sep) + os.sep for package in packages)  # `sample/` must not match `sample_x.py`
         self.taken: set = set()
         self.run: dict = {}
 

@@ -45,6 +45,42 @@ class TheReport(unittest.TestCase):
                          (0, "0 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
                              "6 executable lines, 0 not run: 100.0% line coverage\n"))
 
+    def test_every_kind_of_flow_is_counted_and_covered(self):
+        """continue, `while True:` with break, try/except, with, and a multi-line literal."""
+        flow = (0, "6 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
+                   "25 executable lines, 0 not run: 100.0% line coverage\n")
+        self.assertEqual(covtrace("flow"), flow)
+        self.assertEqual(covtrace("flow", "--jobs", "2"), flow)
+
+    def test_every_package_given_is_measured(self):
+        self.assertEqual(covtrace("multi", "--package", "other"),
+                         (1, "sample/mod.py:2 -> 4\n"
+                             "4 possible branch arcs, 1 not taken: 75.0% branch coverage\n"
+                             "sample/mod.py:4: not run\n"
+                             "10 executable lines, 1 not run: 90.0% line coverage\n"))
+
+    def test_a_module_named_like_the_package_but_outside_it_is_not_measured(self):
+        """`sample_extra.py` starts with the path of `sample/`; tracing it once crashed the tracer and lost lines."""
+        self.assertEqual(covtrace("sibling"), (0, "0 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
+                                                  "3 executable lines, 0 not run: 100.0% line coverage\n"))
+
+    def test_the_else_of_a_loop_and_the_else_and_finally_of_a_try_are_counted(self):
+        self.assertEqual(covtrace("elses"), (0, "10 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
+                                                "19 executable lines, 0 not run: 100.0% line coverage\n"))
+        self.assertEqual(covtrace("elsegap"), (1, "sample/mod.py:3 -> 4\n"
+                                                  "sample/mod.py:6 -> 8\n"
+                                                  "sample/mod.py:15 -> 16\n"
+                                                  "8 possible branch arcs, 3 not taken: 62.5% branch coverage\n"
+                                                  "sample/mod.py:4: not run\n"
+                                                  "sample/mod.py:8: not run\n"
+                                                  "sample/mod.py:16: not run\n"
+                                                  "14 executable lines, 3 not run: 78.6% line coverage\n"))
+
+    def test_the_branches_inside_async_code_are_counted(self):
+        """async def, async with, and the branches inside an async for (not the arcs out of its own header)."""
+        self.assertEqual(covtrace("asynced"), (0, "7 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
+                                                  "24 executable lines, 0 not run: 100.0% line coverage\n"))
+
     def test_a_package_with_no_decision_is_fully_covered(self):
         self.assertEqual(covtrace("abstract", "--exclude-abstract")[0], 0)
 
@@ -82,6 +118,13 @@ class TheWorkers(unittest.TestCase):
             with open(table, encoding="utf-8") as f:
                 self.assertEqual(sorted(json.load(f)), ["tests.test_mod.Empty", "tests.test_mod.Sign", "tests.test_mod.Total"])
             self.assertEqual(covtrace("full", "--jobs", "2", "--timings", table), covtrace("full"))
+
+
+class TheCrash(unittest.TestCase):
+    def test_a_worker_that_dies_fails_the_gate_and_is_named(self):
+        self.assertEqual(covtrace("crashing", "--jobs", "2"),
+                         (1, "worker 1 exited with status 3\n"
+                             "the tests failed: 1 tests fail with and without the trace\n"))
 
 
 class TheShares(unittest.TestCase):

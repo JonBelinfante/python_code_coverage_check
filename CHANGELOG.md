@@ -10,3 +10,6 @@ The first version, taken from the coverage tools of the Deterministic Standards 
 - `--hook MODULE:FUNCTION` runs the suite inside a context manager entered once tracing has begun (to raise a time limit that a trace would trip).
 - `--exclude-abstract` leaves out a function body that is only `raise NotImplementedError`.
 - A test that fails under the trace is run again without it; only one that fails both ways is a problem.
+- A file whose path merely starts like a package path (`sample_extra.py` beside `sample/`) is no longer traced as part of it; before, the arc tracer failed on it and tracing stopped for the rest of the run.
+- Branch arcs are counted inside the `else` of a loop and the `else` and `finally` of a `try`, and the arc out of a loop header goes to the loop's `else`.
+- Branch arcs are counted inside `async def`, `async with` and the body of `async for`. The arcs out of an `async for` header are not counted.

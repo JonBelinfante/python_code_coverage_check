@@ -17,7 +17,7 @@ def not_code(source: str) -> set:
     for node in ast.walk(ast.parse(source)):
         if _is_docstring(node):
             out.update(range(node.lineno, node.end_lineno + 1))
-        if isinstance(node, ast.FunctionDef):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             out |= _abstract_body(node)
     return out
 
@@ -26,7 +26,7 @@ def _is_docstring(node: ast.AST) -> bool:
     return isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
 
 
-def _abstract_body(node: ast.FunctionDef) -> set:
+def _abstract_body(node) -> set:
     """The lines of a body that is only `raise NotImplementedError`: every subclass overrides it."""
     body = node.body[1:] if ast.get_docstring(node) is not None else node.body
     if len(body) == 1 and isinstance(body[0], ast.Raise) and _raises_not_implemented(body[0]):

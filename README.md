@@ -40,11 +40,18 @@ Run it with `PYTHONPATH=<folder that holds covtrace/>` (or from that folder). Py
 
 ## Limits
 
-- `unittest` only. Subprocesses that a test starts are not traced.
-- It is built for the CPython 3.9 tracer, whose line events for `continue` and `while True` differ from later versions; the arc report accounts for both.
+- `unittest` only. Subprocesses that a test starts are not traced. For that reason covtrace cannot measure its own test suite: see [Self-measurement](docs/test-strategy.md#self-measurement).
+- Branch arcs are counted from each `if`, `for` and `while`. The way out of an `if` at the very end of a function (the fall-through to the implicit return) is not counted, so a function whose last statement is an `if` can read 100% branch coverage when one side never ran. The arcs out of the header of an `async for` are not counted either, because CPython 3.9 reports a stray line event when such a loop ends; the branches inside the loop are counted. `match` statements and `except*` blocks are not visited.
+- It is built for the CPython 3.9 tracer, whose line events for `continue` and `while True` differ from later versions; the arc report accounts for both. No other Python version has been tested: see [Python versions](docs/test-strategy.md#python-versions).
 
 ## Using it in another repository
 
 Copy the `covtrace/` folder into the project and record the commit it came from (a pinned copy needs no installation). The Deterministic Standards Checker keeps one in `vendor/` with a `SOURCE` file of SHA-256 digests that a test checks.
+
+## Documentation
+
+- [Product brief](docs/product-brief.md): context, added value, requirements, acceptance criteria and success metrics.
+- [Solution design](docs/solution-design.md): the classes and modules, and the workflow, with Mermaid diagrams.
+- [Test strategy](docs/test-strategy.md): how the tool is tested, the fixtures, and the known gaps.
 
 Licence: Apache 2.0 (see `LICENSE` and `NOTICE`).

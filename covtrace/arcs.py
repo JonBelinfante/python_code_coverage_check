@@ -33,7 +33,7 @@ def continue_targets(tree) -> dict:
         for child in ast.iter_child_nodes(node):
             if isinstance(child, ast.Continue) and loop is not None:
                 targets[child.lineno] = resumes_at(loop)
-            elif isinstance(child, (ast.For, ast.While)):
+            elif isinstance(child, (ast.For, ast.AsyncFor, ast.While)):
                 walk(child, child)
             else:
                 walk(child, loop)
@@ -69,20 +69,34 @@ class _ArcCollector:
     def _statement(self, statement, following) -> None:
         if isinstance(statement, (ast.If, ast.For, ast.While)):
             self._branching(statement, following)
-        elif isinstance(statement, (ast.FunctionDef, ast.ClassDef)):
+        elif isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             self.block(statement.body, None)
+        elif isinstance(statement, ast.AsyncFor):
+            # CPython 3.9 reports a stray line event of the loop body when an `async for` ends, so the arcs out of its header
+            # are not counted; the branches inside it are.
+            self.block(statement.body, statement.lineno)
+            self.block(statement.orelse, following)
         elif isinstance(statement, ast.Try):
-            self.block(statement.body, following)
-            for handler in statement.handlers:
-                self.block(handler.body, following)
-        elif isinstance(statement, ast.With):
+            self._try(statement, following)
+        elif isinstance(statement, (ast.With, ast.AsyncWith)):
             self.block(statement.body, following)
 
+    def _try(self, statement, following) -> None:
+        """A `try`: each part runs on to the next part that exists (else, then finally), and finally runs on to `following`."""
+        after_finally = statement.finalbody[0].lineno if statement.finalbody else following
+        after_else = statement.orelse[0].lineno if statement.orelse else after_finally
+        self.block(statement.body, after_else)
+        for handler in statement.handlers:
+            self.block(handler.body, after_finally)
+        self.block(statement.orelse, after_finally)
+        self.block(statement.finalbody, following)
+
     def _branching(self, statement, following) -> None:
-        """An `if`, `for` or `while`: arcs to its body and to its else or the next statement."""
+        """An `if`, `for` or `while`: arcs to its body and to its else or the next statement. A loop's else runs when the
+        loop ends without a `break`, so the arc out of the header goes to it."""
         if statement.body:
             self.add(statement.lineno, statement.body[0].lineno)
-        if isinstance(statement, ast.If) and statement.orelse:
+        if statement.orelse:
             self.add(statement.lineno, statement.orelse[0].lineno)
             self.block(statement.orelse, following)
         elif following is not None:
@@ -107,7 +121,7 @@ class ArcTracer:
     """A line trace of the packages that records the arcs taken, as (file, from line, to line), and the lines that ran."""
 
     def __init__(self, packages: list) -> None:
-        self.packages = tuple(packages)
+        self.packages = tuple(package.rstrip(os.sep) + os.sep for package in packages)  # `sample/` must not match `sample_x.py`
         self.taken: set = set()
         self.run: dict = {}  # the lines that ran, for the line report, from the same trace
         self.last: dict = {}

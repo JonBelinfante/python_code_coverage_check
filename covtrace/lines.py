@@ -44,7 +44,8 @@ def _raises_not_implemented(statement: ast.Raise) -> bool:
 
 def executable_lines(code: types.CodeType, out: set) -> set:
     for _, line in dis.findlinestarts(code):
-        out.add(line)
+        if line:  # Python 3.12 and later also report line 0 and None for compiler-made code.
+            out.add(line)
     for const in code.co_consts:
         if isinstance(const, types.CodeType):
             executable_lines(const, out)

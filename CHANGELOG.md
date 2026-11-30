@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-11-30)
+
+Python 3.12, 3.13 and 3.14 now work. Python 3.9 gives the same results as before.
+
+- From Python 3.12 the compiler reports line 0 (and from 3.13, `None`) for code it makes itself. Line 0 showed as a phantom "not run" line, so a fully tested module could not reach 100 per cent, and `None` made the report crash on 3.13 and 3.14. These are no longer counted as executable lines.
+- The tests no longer assume that an empty module has one executable line. Python 3.9 to 3.11 give it one, and 3.12 and later give it none, so the expected counts are worked out for the interpreter that runs the tests (`tests/linecount.py`).
+
 ## 1.0.0 (2026-11-28)
 
 The first version, taken from the coverage tools of the Deterministic Standards Checker and made independent of any one project.

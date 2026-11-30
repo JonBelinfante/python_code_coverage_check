@@ -14,6 +14,7 @@ REPO = os.path.dirname(HERE)
 PLUGIN_BIN = os.path.join(REPO, "plugin", "bin")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import build  # noqa: E402
+from tests.linecount import lines  # noqa: E402
 
 
 def run(script: str, *args: str) -> subprocess.CompletedProcess:
@@ -55,7 +56,7 @@ class ThePlugin(unittest.TestCase):
 
 class TheWrapper(unittest.TestCase):
     FULL = (0, "4 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
-               "10 executable lines, 0 not run: 100.0% line coverage\n")
+               f"{lines(10, 0)}")
 
     def _run(self, *args: str) -> tuple:
         done = run(os.path.join(PLUGIN_BIN, "run.py"), "--root", os.path.join(HERE, "fixtures", "full"),

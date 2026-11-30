@@ -6,7 +6,10 @@ import sys
 import tempfile
 import unittest
 
+from covtrace import lines as lines_module
 from covtrace import log, options, units, workers
+
+from tests.linecount import lines
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -24,7 +27,7 @@ def covtrace(fixture: str, *args: str) -> tuple:
 class TheReport(unittest.TestCase):
     def test_full_coverage_passes(self):
         self.assertEqual(covtrace("full"), (0, "4 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
-                                              "10 executable lines, 0 not run: 100.0% line coverage\n"))
+                                              f"{lines(10, 0)}"))
 
     def test_the_gaps_are_listed_and_the_exit_code_is_one(self):
         self.assertEqual(covtrace("gappy"), (1, "sample/mod.py:2 -> 3\n"
@@ -32,10 +35,10 @@ class TheReport(unittest.TestCase):
                                                 "4 possible branch arcs, 2 not taken: 50.0% branch coverage\n"
                                                 "sample/mod.py:3: not run\n"
                                                 "sample/mod.py:10: not run\n"
-                                                "10 executable lines, 2 not run: 80.0% line coverage\n"))
+                                                f"{lines(10, 2)}"))
 
     def test_lines_only_leaves_out_the_arcs(self):
-        self.assertEqual(covtrace("full", "--report", "lines"), (0, "10 executable lines, 0 not run: 100.0% line coverage\n"))
+        self.assertEqual(covtrace("full", "--report", "lines"), (0, f"{lines(10, 0)}"))
 
     def test_an_abstract_body_counts_unless_it_is_excluded(self):
         code, out = covtrace("abstract")
@@ -43,12 +46,13 @@ class TheReport(unittest.TestCase):
         self.assertIn("sample/mod.py:3: not run", out)
         self.assertEqual(covtrace("abstract", "--exclude-abstract"),
                          (0, "0 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
-                             "6 executable lines, 0 not run: 100.0% line coverage\n"))
+                             f"{lines(6, 0)}"))
 
     def test_every_kind_of_flow_is_counted_and_covered(self):
         """continue, `while True:` with break, try/except, with, and a multi-line literal."""
+        # On Python 3.12 and later the empty module has no line, but this fixture's `while True:` gains one, so the count is the same.
         flow = (0, "6 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
-                   "25 executable lines, 0 not run: 100.0% line coverage\n")
+                   f"{lines(25, 0, empties=0)}")
         self.assertEqual(covtrace("flow"), flow)
         self.assertEqual(covtrace("flow", "--jobs", "2"), flow)
 
@@ -57,16 +61,16 @@ class TheReport(unittest.TestCase):
                          (1, "sample/mod.py:2 -> 4\n"
                              "4 possible branch arcs, 1 not taken: 75.0% branch coverage\n"
                              "sample/mod.py:4: not run\n"
-                             "10 executable lines, 1 not run: 90.0% line coverage\n"))
+                             f"{lines(10, 1, empties=2)}"))
 
     def test_a_module_named_like_the_package_but_outside_it_is_not_measured(self):
         """`sample_extra.py` starts with the path of `sample/`; tracing it once crashed the tracer and lost lines."""
         self.assertEqual(covtrace("sibling"), (0, "0 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
-                                                  "3 executable lines, 0 not run: 100.0% line coverage\n"))
+                                                  f"{lines(3, 0)}"))
 
     def test_the_else_of_a_loop_and_the_else_and_finally_of_a_try_are_counted(self):
         self.assertEqual(covtrace("elses"), (0, "10 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
-                                                "19 executable lines, 0 not run: 100.0% line coverage\n"))
+                                                f"{lines(19, 0)}"))
         self.assertEqual(covtrace("elsegap"), (1, "sample/mod.py:3 -> 4\n"
                                                   "sample/mod.py:6 -> 8\n"
                                                   "sample/mod.py:15 -> 16\n"
@@ -74,15 +78,24 @@ class TheReport(unittest.TestCase):
                                                   "sample/mod.py:4: not run\n"
                                                   "sample/mod.py:8: not run\n"
                                                   "sample/mod.py:16: not run\n"
-                                                  "14 executable lines, 3 not run: 78.6% line coverage\n"))
+                                                  f"{lines(14, 3)}"))
 
     def test_the_branches_inside_async_code_are_counted(self):
         """async def, async with, and the branches inside an async for (not the arcs out of its own header)."""
         self.assertEqual(covtrace("asynced"), (0, "7 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
-                                                  "24 executable lines, 0 not run: 100.0% line coverage\n"))
+                                                  f"{lines(24, 0)}"))
 
     def test_a_package_with_no_decision_is_fully_covered(self):
         self.assertEqual(covtrace("abstract", "--exclude-abstract")[0], 0)
+
+
+class TheExecutableLines(unittest.TestCase):
+    def test_the_lines_the_compiler_makes_for_itself_are_not_counted(self):
+        """Python 3.12 and later report line 0 (3.13 and later also `None`) for the start of every module and function."""
+        for source in ("", "x = 1\n", "def f():\n    return 1\n", "class C:\n    pass\n"):
+            with self.subTest(source=source):
+                found = lines_module.executable_lines(compile(source, "m.py", "exec"), set())
+                self.assertTrue(all(isinstance(line, int) and line > 0 for line in found), found)
 
 
 class TheHook(unittest.TestCase):
@@ -90,7 +103,7 @@ class TheHook(unittest.TestCase):
         self.assertEqual(covtrace("hooked")[0], 1)
         self.assertEqual(covtrace("hooked", "--hook", "hookmod:raised"),
                          (0, "0 possible branch arcs, 0 not taken: 100.0% branch coverage\n"
-                             "4 executable lines, 0 not run: 100.0% line coverage\n"))
+                             f"{lines(4, 0)}"))
 
 
 class TheTests(unittest.TestCase):

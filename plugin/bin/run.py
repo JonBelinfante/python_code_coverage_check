@@ -16,7 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PYZ = os.path.join(HERE, "covtrace.pyz")
-EXPECTED_SHA256 = "bdd7d26a2c8ca874f92abfe57994c610a9af357e1ad7e8c02ad4474caec36243"
+EXPECTED_SHA256 = "4a7f2e493405a7848a0ceff0819eb80ece138d5d9017b59622ec587b6dff15d7"
 
 
 def digest_of(path: str) -> str:

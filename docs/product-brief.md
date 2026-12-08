@@ -31,7 +31,7 @@ Teams that gate a release on coverage usually depend on a third-party coverage p
 
 | Requirement | Accepted when | Checked by |
 |---|---|---|
-| R1, R2 | On a fully tested package, the output is exactly `4 possible branch arcs, 0 not taken: 100.0% branch coverage` and `10 executable lines, 0 not run: 100.0% line coverage`, and the exit status is 0. | `TheReport.test_full_coverage_passes` |
+| R1, R2 | On a fully tested package, the output is exactly `4 possible branch arcs, 0 not taken: 100.0% branch coverage` and `13 executable lines, 0 not run: 100.0% line coverage`, and the exit status is 0. | `TheReport.test_full_coverage_passes` |
 | R1, R2, R3 | On a package with gaps, the output lists each missed arc (`file:from -> to`) and each missed line (`file:line: not run`). The percentages are correct and the exit status is 1. | `TheReport.test_the_gaps_are_listed_and_the_exit_code_is_one` |
 | R2 | The option `--report lines` prints the line report only. | `TheReport.test_lines_only_leaves_out_the_arcs` |
 | R8 | An abstract body counts as not run unless `--exclude-abstract` is given. A package with no decisions reports 100%. | The abstract tests in `TheReport` |

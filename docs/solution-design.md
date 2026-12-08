@@ -127,7 +127,7 @@ Both tracers match a file to a package by its directory path with a trailing sep
 
 **`options`** ([options.py](../covtrace/options.py)) defines the command line. The options `--shard` and `--out` are hidden because only a parent process gives them. The function `worker_args` rebuilds the argument list for a worker. It keeps the same measurement but drops `--jobs` and `--record`.
 
-**`tracing`** ([tracing.py](../covtrace/tracing.py)) runs the tests. The function `run_traced` changes into the root and puts it on `sys.path`. It then installs the tracer, enters the hook, runs the chosen classes and removes the tracer. The function `run_units` runs each class with a `unittest` runner whose output is discarded. It records the duration of each class in `TIMES` and logs it. The function `untraced_problems` reruns each failed test on its own in a subprocess without a trace.
+**`tracing`** ([tracing.py](../covtrace/tracing.py)) runs the tests. The function `run_traced` changes into the root. It then installs the tracer and chooses the classes. As it finds them, the `unittest` loader puts the root on `sys.path`. Next, `run_traced` enters the hook and runs those classes. Finally, it removes the tracer. The function `run_units` runs each class with a `unittest` runner whose output is discarded. It records the duration of each class in `TIMES` and logs it. The function `untraced_problems` reruns each failed test on its own in a subprocess without a trace.
 
 **`units`** ([units.py](../covtrace/units.py)) finds every test class with the `unittest` loader and shares the classes among workers. The function `shares` sorts the classes by recorded seconds, longest first, and breaks ties by name. It gives each class to the worker with the least load so far. The result therefore depends only on the names and the timings table. The module also reads and writes the timings file.
 
@@ -173,10 +173,11 @@ sequenceDiagram
     participant U as run_units
     participant S as Subprocess
 
-    R->>R: chdir to root, add root to sys.path
+    R->>R: chdir to root
     R->>T: sys.settrace(tracer)
+    R->>R: chosen_units (the loader adds root to sys.path)
     R->>H: enter hook (traced)
-    R->>U: chosen_units, then run each class
+    R->>U: run each class
     loop each line event in a measured file
         U-->>T: line event
         T->>T: add to run, and add arc if ArcTracer

@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+Tidy-ups against gaps that the Python standard checker identified (the house standard, version 2). All `.py` files now conform to it. The wider tidy-up also changes docstrings, type annotations and layout.
+
+| Gap | Tidy-up |
+|---|---|
+| `PYT-DYN-001`: code compiled with `compile`. | The line report uses `InspectLoader.source_to_code`, which still compiles the source without running it. The test writes a file and reads its lines. |
+| `PYT-DYN-002` and `PYT-DYN-003`: the hook was loaded by a name built at run time. | The hook is resolved with `pkgutil.resolve_name`. |
+| `PYT-DYN-004`: a test fixture assigned to an imported module. | The fixture uses `mock.patch.object`. |
+| `PYT-DYN-007`: the tool changed `sys.path` itself. | The `unittest` loader adds the project root as it finds the tests. |
+| `PYT-CLS-009`: a fixture raised `NotImplementedError` as a signal. | The fixture uses `ABC` and `@abstractmethod`. A test writes the raising form to a temporary project. |
+| `PYT-FLOW-007`: two fixtures had a loop with `else`. | The fixtures no longer use it. A test writes a loop with `else` to a temporary project. |
+| `PYT-IO-003`: two processes ran with no time limit. | A rerun of a failed test stops after 600 seconds. The plugin's wrapper stops a run after four hours. |
+
+Changes in behaviour:
+
+- The hook is now entered after the test modules have been imported, not before. A hook that changes a value read at import time now acts too late.
+- A test whose rerun takes more than 600 seconds is reported as a problem.
+- The plugin's wrapper exits with status 1 if a run takes more than four hours.
+
+Gaps still open:
+
+- The four-hour limit does not stop the workers that `--jobs` starts, and no test covers the limit.
+- After a rerun reaches its limit, the summary line still says that the test fails with and without the trace.
+- No test covers a hook that must act before the test modules are imported.
+- The checker does not read source held in a string, so it does not judge the code that the temporary projects hold.
+- The tests have not been run on Python 3.10 or 3.11.
+
 ## 1.0.1 (2026-11-30)
 
 Python 3.12, 3.13 and 3.14 now work. Python 3.9 gives the same results as before.

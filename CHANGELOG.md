@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-08)
+
+The tool behaves as in 1.1.0. Only its version number has changed.
+
+- Only collaborators can open a pull request. The README and the contributing policy now say so.
+- Private vulnerability reporting is on, as the security policy describes.
+
 ## 1.1.0 (2026-12-08)
 
 Tidy-ups against gaps that the Python standard checker identified (the house standard, version 2). All `.py` files now conform to it. The wider tidy-up also changes docstrings, type annotations and layout.

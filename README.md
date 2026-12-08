@@ -70,4 +70,20 @@ After a change to `covtrace/`, run `python3 tools/build.py` to rebuild the copy 
 - [Solution design](docs/solution-design.md): the classes and modules, and the workflow, with Mermaid diagrams.
 - [Test strategy](docs/test-strategy.md): how the tool is tested, the fixtures, and the known gaps.
 
-Licence: Apache 2.0 (see `LICENSE` and `NOTICE`).
+## Questions, feedback and contributions
+
+Feedback and suggestions are welcome. For a concern about a report, open an issue (there is a form for it). For questions, ideas and general feedback, start a [discussion](https://github.com/JonBelinfante/python_code_coverage_check/discussions). The maintainer reads both, and a change to the tool is the maintainer's decision.
+
+Changes are not accepted at this point. A pull request may be closed without comment. The project is under the Apache License 2.0, so anyone may clone it, fork it and change their copy. [CONTRIBUTING.md](CONTRIBUTING.md) says the same. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+The history was scanned for secrets with gitleaks 8.30.1 on 8 December 2026 and no leaks were found.
+
+## Authorship and citation
+
+This project is designed and directed by Jon Belinfante. The idea, the requirements and every decision are his. The code is written by Claude (Anthropic) as a coding assistant, working to that design and under his review.
+
+To cite the project, use [CITATION.cff](CITATION.cff). GitHub shows it as "Cite this repository".
+
+## Licence
+
+The tool is open source under the [Apache License 2.0](LICENSE). Anyone may use, modify and redistribute it, including commercially, under the terms of the licence. Keep the [NOTICE](NOTICE) file when you share it.

@@ -14,6 +14,8 @@ Tidy-ups against gaps that the Python standard checker identified (the house sta
 | `PYT-FLOW-007`: two fixtures had a loop with `else`. | The fixtures no longer use it. A test writes a loop with `else` to a temporary project. |
 | `PYT-IO-003`: two processes ran with no time limit. | A rerun of a failed test stops after 600 seconds. The plugin's wrapper stops a run after four hours. |
 
+The repository now carries a citation file, a contributing policy, a security policy and a form for concerns about a report.
+
 Changes in behaviour:
 
 - The hook is now entered after the test modules have been imported, not before. A hook that changes a value read at import time now acts too late.

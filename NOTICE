@@ -1,4 +1,8 @@
 python_code_coverage_check (covtrace)
 Copyright 2026 Jon Belinfante
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Designed and directed by Jon Belinfante: the idea, the requirements and every decision. The code was written by Claude (Anthropic) as a coding assistant, working to that design and under his review.
+
+Project: https://github.com/JonBelinfante/python_code_coverage_check
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE). The attribution notices in this file are to be kept in any distribution of this work, or of a work derived from it (Apache License 2.0, section 4(d)).

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions, ideas and general feedback
+    url: https://github.com/JonBelinfante/python_code_coverage_check/discussions
+    about: Open a discussion for anything that is not a concern about a report.

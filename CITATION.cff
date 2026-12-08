@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "covtrace: Python code coverage check"
+abstract: >-
+  A local, deterministic check of line and branch coverage for Python code
+  tested with unittest, using the standard library only. The same code and
+  tests give the same report. Designed and directed by Jon Belinfante;
+  implemented with Claude (Anthropic) as a coding assistant.
+authors:
+  - family-names: Belinfante
+    given-names: Jon
+license: Apache-2.0
+repository-code: "https://github.com/JonBelinfante/python_code_coverage_check"
+version: "1.1.0"
+date-released: "2026-12-08"
+keywords:
+  - code coverage
+  - branch coverage
+  - Python
+  - unittest
+  - deterministic

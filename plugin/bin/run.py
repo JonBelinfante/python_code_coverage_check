@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 PYZ = HERE / "covtrace.pyz"
 CHECKSUM = HERE / "covtrace.pyz.sha256"
 EXPECTED_SHA256 = (
-    "2ec1e3a4bdda5709f08a269b6a3fa7ca55927e53ed9760912acc605884eb43db"
+    "d1a94d2c2a84985da5574a4371a9db846028e423438cc4528b9ce8cda05192ab"
 )
 DIGEST_LENGTH = 64
 HEX_DIGITS = "0123456789abcdef"

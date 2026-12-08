@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-08)
 
 Tidy-ups against gaps that the Python standard checker identified (the house standard, version 2). All `.py` files now conform to it. The wider tidy-up also changes docstrings, type annotations and layout.
 
@@ -19,6 +19,9 @@ Changes in behaviour:
 - The hook is now entered after the test modules have been imported, not before. A hook that changes a value read at import time now acts too late.
 - A test whose rerun takes more than 600 seconds is reported as a problem.
 - The plugin's wrapper exits with status 1 if a run takes more than four hours.
+- A package given as an absolute path outside the project root is now shown in full, not as a relative path.
+- A project root that is already on the import path is no longer moved to the front of it.
+- Code that imports `lines_of` or `report` from `covtrace.lines` must now pass `exclude_abstract` by name.
 
 Gaps still open:
 
